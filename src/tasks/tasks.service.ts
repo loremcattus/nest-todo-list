@@ -1,10 +1,11 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { errorHandler } from 'src/common/helpers/handle-error.helper';
 import { Task } from './entities/task.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
-import { errorHandler } from 'src/common/helpers/handle-error.helper';
+import { TasksGateway } from './tasks.gateway';
 
 @Injectable()
 export class TasksService {
@@ -13,13 +14,15 @@ export class TasksService {
   constructor(
     @InjectRepository(Task)
     private readonly taskRepository: Repository<Task>,
+
+    private readonly tasksGateway: TasksGateway,
   ) {}
 
   async create(createTaskDto: CreateTaskDto): Promise<Task> {
     try {
       const task = this.taskRepository.create({ ...createTaskDto });
       await this.taskRepository.save(task);
-      // 'newTask', payload: task
+      this.tasksGateway.taskCreated(task);
       return task;
     } catch (error) {
       return errorHandler({ error, logger: this.logger });
@@ -53,7 +56,7 @@ export class TasksService {
 
       if (result.affected === 0)
         throw new NotFoundException(`Task with id #${id} was not found`);
-      // 'taskUpdated', payload: { id, status: updateTaskDto.status }
+      this.tasksGateway.taskUpdated({ id, status: updateTaskDto.status });
       return this.findOne(id);
     } catch (error) {
       return errorHandler({ error, logger: this.logger });
@@ -63,7 +66,7 @@ export class TasksService {
   async remove(id: number): Promise<string> {
     try {
       await this.taskRepository.delete(id);
-      // 'taskDeleted', payload: { id }
+      this.tasksGateway.taskDeleted(id);
       return `Task with id #${id} was removed`;
     } catch (error) {
       return errorHandler({ error, logger: this.logger });
