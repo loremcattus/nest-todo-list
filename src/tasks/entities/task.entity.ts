@@ -23,7 +23,7 @@ export class Task {
   titulo: string;
 
   @Column('varchar', { length: 500, nullable: true })
-  descripcion: string;
+  descripcion?: string;
 
   @Column('varchar', { default: TaskStatuses.PENDING })
   status: TaskStatuses;
