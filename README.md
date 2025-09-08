@@ -14,6 +14,8 @@
 
 ### Comandos de consola principales
 
+- Construir aplicación `npm run build`
+
 - Iniciar servidor `npm run start`.
 
 - Ejecutar pruebas `npm run test`. (Solo se realizaron test unitarios sobre create-task.dto)
